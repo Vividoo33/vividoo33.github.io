@@ -78,7 +78,7 @@ section[id]{scroll-margin-top:16px}
 @media (max-width:760px){
   .hero .wrap{grid-template-columns:1fr}
   .hero figure{order:-1}
-  .form-shell{--h:3620px}
+  .form-shell{--h:3800px;margin-inline:calc(var(--site-gutter) * -1);border-radius:0}
   .dock{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--site-gutter,18px) calc(10px + env(safe-area-inset-bottom));background:#fffdf8;box-shadow:0 -4px 16px #063e391a}
   .dock strong{display:block;font-size:1.1rem}
   .dock small{color:var(--muted)}
@@ -142,7 +142,7 @@ const frame = document.querySelector('#form-frame');
 const shell = document.querySelector('#form-shell');
 new ResizeObserver(([e]) => {
   const w = e.contentRect.width;
-  if (w) shell.style.setProperty('--s', Math.min(1.6, Math.max(1, w / 880)).toFixed(3));
+  if (w) shell.style.setProperty('--s', (w < 760 ? 1.15 : Math.min(1.6, Math.max(1, w / 880))).toFixed(3));
 }).observe(shell);
 const formAlt = document.querySelector('#form-alt');
 const formFor = document.querySelector('#form-for');
