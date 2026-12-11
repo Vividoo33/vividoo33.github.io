@@ -9,6 +9,8 @@
 <meta property="og:description" content="3 小時實作，帶走即用 AI 工具箱。首發開課首場半價 NT$1,500／人（原價 NT$3,000），每場限 40 位。">
 <meta property="og:image" content="https://elyantw.com/img/courses-hero-1280.webp">
 <link rel="preconnect" href="https://docs.google.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <style>
 :root{color-scheme:light;--ink:#123c3b;--muted:#45605c;--paper:#f8f6f0;--deep:#082f32;--teal:#00685f;--aqua:#e1f6f2;--gold:#c6a469;--gold-ink:#7a5a26;--gold-sheen:linear-gradient(150deg,#dfbf80,#efd7a4 37%,#c5a064 68%,#d8b77c)}
 *{box-sizing:border-box}
@@ -41,7 +43,8 @@ section[id]{scroll-margin-top:16px}
 .hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px}
 
 /* 場次 */
-.sessions{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.sessions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:640px){.sessions{grid-template-columns:1fr}}
 .session{position:relative;padding:22px 24px;border-radius:12px;background:#fff;box-shadow:0 1px 2px #063e3910,0 4px 14px #063e390a}
 .session .date{font-size:1.45rem;font-weight:800;letter-spacing:-.01em}
 .session .time{color:var(--muted)}
@@ -80,6 +83,10 @@ section[id]{scroll-margin-top:16px}
 .form-shell{border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 2px #063e3910,0 4px 14px #063e390a}
 .form-shell iframe{display:block;width:100%;height:2300px;border:0}
 .form-alt{margin-top:12px;color:var(--muted);font-size:.92rem}
+.form-head{font-size:1.1rem;margin:0 0 12px}
+.form-shell[hidden]{display:none}
+.session .pick{width:100%;margin-top:16px;font:inherit;font-weight:750;cursor:pointer}
+.session .pick:disabled,.btn.disabled{background:#e4e1da;border-color:#d3cec4;color:#8a857a;cursor:not-allowed;pointer-events:none}
 
 /* 手機底部報名列 */
 .dock{display:none}
@@ -150,10 +157,11 @@ section[id]{scroll-margin-top:16px}
       </dl>
     </div>
     <div class="step"><h3><span class="num" style="margin:0 8px 0 0;width:26px;height:26px;font-size:.9rem">2</span>填寫下方報名表</h3>
-      <p>選擇場次，填入匯款日期與帳號後 5 碼，主辦單位核對後以 Email 確認。每場限 40 位，額滿場次會從表單移除。</p></div>
+      <p>在上方場次按「報名這場」，填入匯款日期與帳號後 5 碼，主辦單位核對後以 Email 確認。每場限 40 位，額滿即停止報名。</p></div>
   </div>
-  <div class="form-shell"><iframe id="form-frame" title="AI 動起來 報名表單" loading="lazy" src="https://docs.google.com/forms/d/e/1FAIpQLSdc16HkmIDE6yWOGlTx4Pl6gTRiY533SGmeoNejBrR47BN7Ig/viewform?embedded=true">載入中…</iframe></div>
-  <p class="form-alt">表單沒有出現？<a href="https://docs.google.com/forms/d/e/1FAIpQLSdc16HkmIDE6yWOGlTx4Pl6gTRiY533SGmeoNejBrR47BN7Ig/viewform" target="_blank" rel="noopener">在新視窗開啟報名表</a></p>
+  <h3 class="form-head" id="form-head">報名場次：<span id="form-for"></span></h3>
+  <div class="form-shell" id="form-shell"><iframe id="form-frame" title="AI 動起來 報名表單" loading="lazy">載入中…</iframe></div>
+  <p class="form-alt">表單沒有出現？<a id="form-alt" href="https://docs.google.com/forms/d/e/1FAIpQLSdc16HkmIDE6yWOGlTx4Pl6gTRiY533SGmeoNejBrR47BN7Ig/viewform" target="_blank" rel="noopener">在新視窗開啟報名表</a></p>
 </div></section>
 </main>
 
@@ -162,49 +170,79 @@ section[id]{scroll-margin-top:16px}
 <footer class="site-footer"><div class="wrap site-footer-grid"><a class="site-logo" href="./index.html"><img src="./img/logo-252.webp" width="126" height="40" loading="lazy" decoding="async" alt="ViviDoo 首頁"></a><div><p class="site-company">依利安企業有限公司</p><address>新北市新店區寶興路45巷6弄10號3F（統帥工業區）<br>公司電話 <a href="tel:+886229152303">02-2915-2303</a><br><a href="mailto:allisonliu33@gmail.com">allisonliu33@gmail.com</a><br><a href="https://elyantw.com">elyantw.com</a></address></div></div></footer>
 
 <script type="module">
-// 場次設定：改日期或名額只改這裡。label 要和 Google 表單「場次」選項文字完全相同。
+// 場次設定：每場一份 Google 表單。改日期、名額或表單只改這裡。
 const SESSIONS = [
-  { label: '2027/01/07（四）18:30–21:30', cap: 40 },
-  { label: '2027/01/14（四）18:30–21:30', cap: 40 },
+  { id: '0107', date: '2027/01/07（四）', time: '18:30–21:30', cap: 40, form: 'https://docs.google.com/forms/d/e/1FAIpQLSdc16HkmIDE6yWOGlTx4Pl6gTRiY533SGmeoNejBrR47BN7Ig/viewform' },
+  { id: '0114', date: '2027/01/14（四）', time: '18:30–21:30', cap: 40, form: 'https://docs.google.com/forms/d/e/1FAIpQLSc_2-Xb52xmq_AzbCxOJNIFIl3q0GkxlftNIbE4ECBlZ8qYIw/viewform' },
 ];
-// 部署 Apps Script 網頁應用程式後，把網址貼在這裡；留空則只顯示「每場限 40 位」。
-const SEATS_API = '';
+// Apps Script 網頁應用程式網址（回傳各場人數）；留空則只顯示「每場限 40 位」。
+const SEATS_API = 'https://script.google.com/macros/s/AKfycbxkfofjZ1gx2Ka6Q3wkD2GCCghGRrL_3UYufPPkDBKVE5Qs1xmgal7_x-qw6FECQQrR/exec';
 
 const list = document.querySelector('#session-list');
 const notice = document.querySelector('#full-notice');
+const frame = document.querySelector('#form-frame');
+const shell = document.querySelector('#form-shell');
+const formAlt = document.querySelector('#form-alt');
+const formFor = document.querySelector('#form-for');
+let seats = null;      // { id: { taken, full } }，讀不到時為 null
+let selected = null;
 
-function render(taken = {}) {
-  const known = Object.keys(taken).length > 0;
-  const firstOpen = SESSIONS.find(s => (taken[s.label] ?? 0) < s.cap);
-  list.replaceChildren(...SESSIONS.map((s, i) => {
-    const used = Math.min(taken[s.label] ?? 0, s.cap);
-    const full = known && used >= s.cap;
+const isFull = s => !!seats?.[s.id]?.full;
+const firstOpen = () => SESSIONS.find(s => !isFull(s));
+
+function select(s, scroll) {
+  if (!s || isFull(s)) return;
+  selected = s;
+  formFor.textContent = `${s.date}${s.time}`;
+  const url = s.form + (s.form.includes('?') ? '&' : '?') + 'embedded=true';
+  if (frame.dataset.src !== url) { frame.src = url; frame.dataset.src = url; }
+  formAlt.href = s.form;
+  shell.hidden = false;
+  render();
+  if (scroll) document.querySelector('#register').scrollIntoView({ behavior: 'smooth' });
+}
+
+function render() {
+  const open = firstOpen();
+  // 只顯示到第一個還有名額的場次：前一場額滿，下一場才出現
+  const visible = SESSIONS.filter((s, i) => SESSIONS.slice(0, i).every(isFull));
+  list.replaceChildren(...visible.map((s, i) => {
+    const info = seats?.[s.id];
+    const full = isFull(s);
     const el = document.createElement('article');
     el.className = 'session';
-    el.dataset.state = full ? 'full' : (known && s === firstOpen && i > 0 ? 'next' : 'open');
-    const [date, time] = s.label.split(/(?<=）)/);
-    el.innerHTML = `<span class="tag">${full ? '額滿' : (i === 0 ? '首場' : '下一場')}</span>
-      <p class="date">${date}</p><p class="time">${time ?? ''}</p>
-      <div class="status"><span>${known ? `已報名 ${used}／${s.cap}` : `每場限 ${s.cap} 位`}</span>
-      <span class="left">${known ? (full ? '請改選下一場' : `剩 ${s.cap - used} 位`) : ''}</span></div>
-      ${known ? `<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="${s.cap}" aria-valuenow="${used}" aria-label="${date} 名額"><i style="width:${used / s.cap * 100}%"></i></div>` : ''}`;
+    el.dataset.state = full ? 'full' : (s === selected ? 'next' : 'open');
+    el.innerHTML = `<span class="tag">${full ? '額滿' : (i === 0 ? '首場' : '新場次')}</span>
+      <p class="date">${s.date}</p><p class="time">${s.time}</p>
+      <div class="status"><span>${info ? `已報名 ${info.taken}／${s.cap}` : `每場限 ${s.cap} 位`}</span>
+      <span class="left">${info && !full ? `剩 ${s.cap - info.taken} 位` : ''}</span></div>
+      ${info ? `<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="${s.cap}" aria-valuenow="${info.taken}" aria-label="${s.date} 名額"><i style="width:${info.taken / s.cap * 100}%"></i></div>` : ''}
+      <button class="btn pick" type="button" ${full ? 'disabled' : ''}>${full ? '已額滿' : (s === selected ? '填寫這場報名表' : '報名這場')}</button>`;
+    el.querySelector('button').addEventListener('click', () => select(s, true));
     return el;
   }));
-  const fullOnes = known ? SESSIONS.filter(s => (taken[s.label] ?? 0) >= s.cap) : [];
-  if (fullOnes.length && firstOpen) {
-    notice.textContent = `${fullOnes.map(s => s.label.split('）')[0] + '）').join('、')}已額滿，請在報名表選擇 ${firstOpen.label}。`;
-    notice.hidden = false;
-    document.querySelector('#hero-date').textContent = firstOpen.label;
-    document.querySelector('#dock-note').textContent = `${firstOpen.label.split('）')[0]}）剩 ${firstOpen.cap - (taken[firstOpen.label] ?? 0)} 位`;
-  } else if (fullOnes.length) {
+  const fulls = SESSIONS.filter(isFull);
+  notice.hidden = !fulls.length;
+  if (fulls.length && open) {
+    notice.textContent = `${fulls.map(s => s.date).join('、')}已額滿，請報名 ${open.date}場次。`;
+    document.querySelector('#hero-date').textContent = open.date + open.time;
+    document.querySelector('#dock-note').textContent = seats?.[open.id] ? `${open.date}剩 ${open.cap - seats[open.id].taken} 位` : '每場限 40 位';
+  } else if (fulls.length) {
     notice.textContent = '兩場皆已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。';
-    notice.hidden = false;
+    shell.hidden = true;
+    document.querySelector('#form-head').hidden = true;
+    document.querySelectorAll('a[href="#register"]').forEach(a => { a.textContent = '已額滿'; a.setAttribute('aria-disabled', 'true'); a.classList.add('disabled'); });
   }
 }
 
-render();
+select(SESSIONS[0]);
 if (SEATS_API) {
-  fetch(SEATS_API).then(r => r.json()).then(d => render(d.taken ?? {})).catch(() => {});
+  fetch(SEATS_API).then(r => r.json()).then(d => {
+    seats = Object.fromEntries(d.sessions.map(x => [x.id, x]));
+    d.sessions.forEach(x => { const s = SESSIONS.find(o => o.id === x.id); if (s && x.url) s.form = x.url; });
+    if (!selected || isFull(selected)) { selected = null; select(firstOpen()); }
+    render();
+  }).catch(() => {});
 }
 
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {

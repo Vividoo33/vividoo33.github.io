@@ -1,85 +1,68 @@
 /**
- * AI 動起來｜報名名額控制（貼到 Google 表單的 Apps Script）
+ * AI 動起來｜兩場報名表名額控制（獨立 Apps Script 專案）
  *
- * 做什麼：
- * 1. 在表單加入「場次」單選題（第一次執行 setup 時）。
- * 2. 每收到一筆報名就重算各場人數；滿 40 位的場次自動從選項移除，
- *    報名者只能選還有名額的下一場。兩場都滿就關閉表單。
- * 3. 提供網址給報名頁讀取已報名人數（doGet），頁面顯示「剩 N 位／額滿」。
+ * 每一場是一份獨立的 Google 表單。收到報名就重算該場人數，
+ * 滿 40 位就關閉那份表單；報名頁透過 doGet 讀人數，把額滿場次的按鈕鎖起來。
  *
- * 安裝步驟：
- * 1. 開啟表單編輯畫面 → 右上「⋮」→「Apps Script」，把這整份貼上並儲存。
- * 2. 上方函式選單選 setup → 執行，依提示授權。
- * 3. 「部署」→「新增部署作業」→ 類型「網頁應用程式」，
- *    執行身分：我；存取權：所有人 → 部署，複製網址。
- * 4. 把網址貼到 register.html 的 SEATS_API。
- *
- * 改日期或名額：改下面 SESSIONS，再執行一次 setup。
- * label 必須和 register.html 的 SESSIONS 一字不差。
+ * 安裝：
+ * 1. script.google.com 新增專案，貼上這整份並儲存。
+ * 2. 執行 setup 並授權（會建立觸發器、更新表單標題、發布表單；不動表單說明以保留格式）。
+ *    執行紀錄會印出兩份表單的公開網址。
+ * 3. 部署 → 新增部署作業 → 網頁應用程式；執行身分「我」、存取權「所有人」。
+ * 4. 網頁應用程式網址貼到 register.html 的 SEATS_API。
  */
 const SESSIONS = [
-  { label: '2027/01/07（四）18:30–21:30', cap: 40 },
-  { label: '2027/01/14（四）18:30–21:30', cap: 40 },
+  { id: '0107', formId: '1JTW_wbgGobDCFV40XYlsieJs2bPq2qOsjTO-bzftVRY', date: '2027/01/07（四）18:30–21:30', cap: 40 },
+  { id: '0114', formId: '1yhn3hQ0koJkcR7WoG1EKj0gM0KgguAor5_1etQJKHmE', date: '2027/01/14（四）18:30–21:30', cap: 40 },
 ];
-const QUESTION_TITLE = '場次';
-const CLOSED_MESSAGE = '兩場皆已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。';
+const REGISTER_PAGE = 'https://elyantw.com/register.html';
+const TITLE = 'ViviDoo｜AI 動起來・企業 AI 實作工作坊';
 
 function setup() {
-  const form = FormApp.getActiveForm();
-  let item = findSessionItem_(form);
-  if (!item) {
-    item = form.addMultipleChoiceItem().setTitle(QUESTION_TITLE).setRequired(true);
-    form.moveItem(item.getIndex(), 0); // 放在第一題
-  }
-  ScriptApp.getProjectTriggers()
-    .filter(t => t.getHandlerFunction() === 'onSubmit')
-    .forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('onSubmit').forForm(form).onFormSubmit().create();
-  refresh_();
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  SESSIONS.forEach(s => {
+    const form = FormApp.openById(s.formId);
+    form.setTitle(`${TITLE}｜${s.date.slice(5, 10)} 場`);
+    try { form.setPublished(true); } catch (e) { /* 舊版表單沒有發布狀態 */ }
+    ScriptApp.newTrigger('onSubmit').forForm(form).onFormSubmit().create();
+    refresh_(s);
+    Logger.log(`${s.id} ${form.getPublishedUrl()}`);
+  });
 }
 
-function onSubmit() {
+function onSubmit(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  try { refresh_(); } finally { lock.releaseLock(); }
-}
-
-/** 重算人數，只留還有名額的場次。 */
-function refresh_() {
-  const form = FormApp.getActiveForm();
-  const item = findSessionItem_(form).asMultipleChoiceItem();
-  const taken = countTaken_(form);
-  const open = SESSIONS.filter(s => (taken[s.label] || 0) < s.cap);
-  if (open.length === 0) {
-    form.setCustomClosedFormMessage(CLOSED_MESSAGE).setAcceptingResponses(false);
-    return taken;
+  try {
+    const formId = e && e.source ? e.source.getId() : null;
+    SESSIONS.filter(s => !formId || s.formId === formId).forEach(refresh_);
+  } finally {
+    lock.releaseLock();
   }
-  item.setChoiceValues(open.map(s => s.label));
-  form.setAcceptingResponses(true);
-  return taken;
 }
 
-function countTaken_(form) {
-  const item = findSessionItem_(form);
-  const taken = {};
-  SESSIONS.forEach(s => (taken[s.label] = 0));
-  if (!item) return taken;
-  form.getResponses().forEach(r => {
-    const answer = r.getResponseForItem(item);
-    const value = answer && answer.getResponse();
-    if (value in taken) taken[value] += 1;
-  });
-  return taken;
+/** 滿額就關表單，未滿就開著。 */
+function refresh_(s) {
+  const form = FormApp.openById(s.formId);
+  const taken = form.getResponses().length;
+  const full = taken >= s.cap;
+  if (full) {
+    const next = SESSIONS.find(o => o !== s && FormApp.openById(o.formId).getResponses().length < o.cap);
+    form.setCustomClosedFormMessage(next
+      ? `${s.date.slice(5, 10)} 場已額滿，請改報名 ${next.date.slice(5, 10)} 場：${REGISTER_PAGE}`
+      : `兩場皆已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。`);
+  }
+  form.setAcceptingResponses(!full);
+  return { id: s.id, taken: Math.min(taken, s.cap), cap: s.cap, full };
 }
 
-function findSessionItem_(form) {
-  return form.getItems(FormApp.ItemType.MULTIPLE_CHOICE)
-    .find(i => i.getTitle() === QUESTION_TITLE) || null;
-}
-
-/** 報名頁讀取用：只回傳各場人數，不含任何個資。 */
+/** 報名頁讀取用：只回傳各場人數與是否額滿，不含個資。 */
 function doGet() {
-  const taken = countTaken_(FormApp.getActiveForm());
-  return ContentService.createTextOutput(JSON.stringify({ taken }))
+  const sessions = SESSIONS.map(s => {
+    const form = FormApp.openById(s.formId);
+    const taken = form.getResponses().length;
+    return { id: s.id, taken: Math.min(taken, s.cap), cap: s.cap, full: taken >= s.cap || !form.isAcceptingResponses(), url: form.getPublishedUrl() };
+  });
+  return ContentService.createTextOutput(JSON.stringify({ sessions }))
     .setMimeType(ContentService.MimeType.JSON);
 }
