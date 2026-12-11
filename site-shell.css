@@ -1,9 +1,14 @@
 /* ViviDoo 全站共用：頁首、內容寬度、頁尾。
    每頁在 </head> 前最後載入，六頁用同一套。 */
-:root { --site-gutter: 24px; }
+:root {
+  --site-max: 1080px;
+  --site-gutter: clamp(20px, 5vw, 64px);
+  --site-measure: 42em;
+  --hairline-gold: #c6a469;
+}
 
 .wrap {
-  width: min(1120px, calc(100% - var(--site-gutter) * 2));
+  width: min(var(--site-max), calc(100% - var(--site-gutter) * 2));
   margin-inline: auto;
 }
 
@@ -46,7 +51,7 @@
 }
 .site-header .site-nav a {
   padding: 10px 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 1px solid transparent;
   color: #31534f;
   font-weight: 600;
   text-decoration: none;
@@ -86,7 +91,7 @@
 /* 首頁底部洽詢區 */
 .site-cta {
   background: #f4ead7;
-  border-top: 2px solid #c6a469;
+  border-top: 1px solid #c6a469;
   color: #063e39;
   padding: 40px 0 34px;
 }
@@ -161,5 +166,94 @@ footer.site-footer {
   }
 }
 @media (max-width: 540px) {
-  :root { --site-gutter: 16px; }
+  :root { --site-gutter: 18px; }
 }
+
+/* 線條：所有裝飾線統一 1px */
+.experience-band,
+#services .card,
+main > .hero,
+.site-cta,
+main > .contact,
+#services article,
+.service-group > article,
+.about-grid .course,
+.catalog .catalog-card {
+  border-top-width: 1px;
+  border-bottom-width: 1px;
+}
+.site-cta,
+main > .contact,
+#services article,
+.service-group > article,
+.about-grid .course {
+  border-top-color: var(--hairline-gold);
+}
+.experience-band,
+#services .card,
+main > .hero {
+  border-image: none;
+  border-color: var(--hairline-gold);
+}
+.story h2 { border-left-width: 1px; padding-left: 14px; }
+.catalog .catalog-series .catalog-card { border-left-width: 1px; }
+.course-detail button { border: 1px solid #b38f54; border-radius: 8px; padding: 6px 16px; background: #fffdf8; }
+.system-result { background: #ffffff10; padding-inline-start: 14px; border-left: 1px solid var(--hairline-gold); }
+
+/* 案例／聯絡卡片：拿掉金色弧邊 */
+.course::before,
+.course::after { content: none; }
+
+/* 段落行長：卡片內文不拉滿整列 */
+.course p,
+#services article p,
+.story p,
+.lead { max-inline-size: var(--site-measure); }
+
+/* 中文標題避免單字落行 */
+main > .hero h1,
+.hero-band .hero h1 { text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 移除裝飾邊框：卡片與區塊只靠底色區分；按鈕、輸入與焦點框保留 */
+.experience-band,
+main > .hero,
+.hero-band,
+.site-cta,
+main > .contact,
+footer.site-footer,
+.section-heading,
+.story h2,
+#services .card,
+#services article,
+.service-group > article,
+.course,
+.about-grid .course,
+.catalog .catalog-card,
+.catalog .catalog-series .catalog-card,
+.system-panel,
+.system-result,
+.catalog-banner,
+.consult-visual img,
+.hero-band figure img,
+.card details {
+  border: 0;
+  border-image: none;
+}
+.hero-band figure::before { content: none; }
+.story h2 { padding-left: 0; }
+#services .card,
+#services article,
+.service-group > article,
+.course,
+.about-grid .course,
+.catalog .catalog-card {
+  background: #fff;
+  box-shadow: 0 1px 2px #063e3910, 0 4px 14px #063e390a;
+}
+#services .card { padding: clamp(16px, 2vw, 24px); border-radius: 10px; }
+.course-icon { border: 0; }
+
+/* 回應式圖片：有 width/height 屬性時高度跟著比例走 */
+.hero-band figure img,
+.catalog-banner,
+.consult-visual img { height: auto; }

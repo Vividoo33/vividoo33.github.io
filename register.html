@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 動起來｜企業 AI 實作工作坊報名｜ViviDoo</title>
+<meta name="description" content="3 小時實作，帶走即用 AI 工具箱。以企業案例帶領實作，運用 AI Agent 與 Skills 完成任務。每場限 40 位，首發開課首場半價。">
+<meta property="og:title" content="AI 動起來｜企業 AI 實作工作坊">
+<meta property="og:description" content="3 小時實作，帶走即用 AI 工具箱。首發開課首場半價 NT$1,500／人（原價 NT$3,000），每場限 40 位。">
+<meta property="og:image" content="https://elyantw.com/img/courses-hero-1280.webp">
+<link rel="preconnect" href="https://docs.google.com">
+<style>
+:root{color-scheme:light;--ink:#123c3b;--muted:#45605c;--paper:#f8f6f0;--deep:#082f32;--teal:#00685f;--aqua:#e1f6f2;--gold:#c6a469;--gold-ink:#7a5a26;--gold-sheen:linear-gradient(150deg,#dfbf80,#efd7a4 37%,#c5a064 68%,#d8b77c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,"PingFang TC",sans-serif}
+a{color:inherit;text-underline-offset:.25em}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(1.4rem,2.6vw,1.8rem);line-height:1.3;margin-bottom:18px}
+section[id]{scroll-margin-top:16px}
+.band{padding-block:clamp(36px,6vw,64px)}
+
+/* 主視覺 */
+.hero{background:radial-gradient(ellipse at 86% 0%,#23736e,transparent 52%),var(--deep);color:#fffaf0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,56px);align-items:center;padding-block:clamp(32px,5vw,64px)}
+.eyebrow{display:flex;align-items:center;gap:9px;color:#e7f4ef;font-size:.9rem}
+.eyebrow::before{content:"";width:19px;height:3px;border-radius:2px;background:var(--gold)}
+.hero h1{font-size:clamp(44px,6.4vw,84px);line-height:1.08;letter-spacing:-.04em;margin:.18em 0 .12em}
+.hero h1 em{font-style:normal;color:#f3d9a2}
+.hero .sub{font-size:clamp(19px,2.2vw,25px);font-weight:700;color:#f6dda6}
+.hero .lead{margin-top:12px;max-width:34em;color:#e7f4ef}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:22px 0 0;color:#e7f4ef}
+.facts dt{color:#a9d9cf;font-size:.9rem;padding-top:2px}
+.facts dd{margin:0;font-weight:650}
+.price{font-size:1.5rem;color:#f3d9a2}
+.was{color:#a9c9c1;font-weight:500;font-size:.9rem}
+.deal{display:inline-block;margin-left:4px;padding:1px 9px;border-radius:99px;background:#f3d9a2;color:#3a2a10;font-size:.82rem;font-weight:750}
+.dock .was{color:#8a9894}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:1px solid #b58f53;border-radius:8px;background:var(--gold-sheen);color:#252318;font-weight:750;text-decoration:none}
+.btn.ghost{background:transparent;color:#fffaf0;border-color:#85b9ae}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px}
+
+/* 場次 */
+.sessions{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.session{position:relative;padding:22px 24px;border-radius:12px;background:#fff;box-shadow:0 1px 2px #063e3910,0 4px 14px #063e390a}
+.session .date{font-size:1.45rem;font-weight:800;letter-spacing:-.01em}
+.session .time{color:var(--muted)}
+.session .status{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-weight:700}
+.session .left{color:var(--teal)}
+.meter{height:6px;margin-top:8px;border-radius:99px;background:#e6eee9;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--teal);border-radius:inherit;transition:width .4s}
+.session[data-state="open"] .tag{background:var(--aqua);color:var(--teal)}
+.tag{position:absolute;top:20px;right:20px;padding:2px 10px;border-radius:99px;font-size:.82rem;font-weight:750;background:#eef1ee;color:var(--muted)}
+.session[data-state="full"]{background:#f1efea;box-shadow:none;color:#7b8783}
+.session[data-state="full"] .left{color:#9a6a3a}
+.session[data-state="full"] .meter i{background:#b9a47e}
+.session[data-state="full"] .tag{background:#f4e4d2;color:#9a6a3a}
+.session[data-state="next"]{box-shadow:0 0 0 1px var(--teal),0 4px 14px #063e3914}
+.notice{margin-top:14px;padding:12px 16px;border-radius:10px;background:#f4ead7;color:#5b4320;font-weight:650}
+.notice[hidden]{display:none}
+
+/* 課程內容 */
+.learn{background:#fff}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,32px)}
+.grid3 h3{font-size:1.12rem;margin-bottom:6px}
+.grid3 p{color:var(--muted)}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;margin-bottom:10px;border-radius:50%;background:var(--aqua);color:var(--teal);font-weight:800}
+.team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);margin-top:clamp(32px,5vw,52px)}
+.team ul{margin:0;padding-inline-start:1.2em;color:var(--muted)}
+.team li+li{margin-top:4px}
+
+/* 報名 */
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.step{padding:20px 22px;border-radius:12px;background:#fff;box-shadow:0 1px 2px #063e3910,0 4px 14px #063e390a}
+.step h3{font-size:1.05rem;margin-bottom:8px}
+.bank{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0}
+.bank dt{color:var(--muted)}
+.bank dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.copy{margin-left:8px;padding:1px 10px;border:1px solid #b58f53;border-radius:6px;background:#fffdf8;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer}
+.form-shell{border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 2px #063e3910,0 4px 14px #063e390a}
+.form-shell iframe{display:block;width:100%;height:2300px;border:0}
+.form-alt{margin-top:12px;color:var(--muted);font-size:.92rem}
+
+/* 手機底部報名列 */
+.dock{display:none}
+@media (max-width:760px){
+  .hero .wrap{grid-template-columns:1fr}
+  .hero figure{order:-1}
+  .grid3,.team,.steps{grid-template-columns:1fr}
+  .form-shell iframe{height:2600px}
+  .dock{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--site-gutter,18px) calc(10px + env(safe-area-inset-bottom));background:#fffdf8;box-shadow:0 -4px 16px #063e391a}
+  .dock strong{display:block;font-size:1.1rem}
+  .dock small{color:var(--muted)}
+  .dock .btn{min-height:44px}
+}
+.btn:focus-visible,.copy:focus-visible{outline:3px solid #008679;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+<link rel="stylesheet" href="./site-shell.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap site-bar"><a class="site-logo" href="./index.html"><img src="./img/logo-252.webp" width="126" height="40" alt="ViviDoo 首頁"></a><nav class="site-nav" aria-label="主選單"><a href="./index.html">首頁</a><a href="./courses.html" aria-current="page">課程</a><a href="./consulting.html">顧問與自動化</a><a href="./cases.html">合作案例</a><a href="./about.html">關於我們</a></nav><a class="site-contact" href="./contact.html">聯絡我們</a></div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <p class="eyebrow">企業 AI 實作工作坊</p>
+    <h1><em>AI</em> 動起來</h1>
+    <p class="sub">3 小時實作，帶走即用 AI 工具箱</p>
+    <p class="lead">以企業案例帶領實作，運用 AI Agent 與 Skills 完成任務。從採購比價、旅遊規劃到工作流程自動化，課後即可套用。</p>
+    <dl class="facts">
+      <dt>時間</dt><dd id="hero-date">2027/01/07（四）18:30–21:30</dd>
+      <dt>地點</dt><dd>IEAT 會議中心 903 室｜臺北市中山區松江路 350 號</dd>
+      <dt>費用</dt><dd><span class="price">NT$1,500</span>／人　<s class="was">原價 NT$3,000</s> <span class="deal">首發開課｜首場半價</span></dd>
+    </dl>
+    <div class="actions"><a class="btn" href="#register">立即報名</a><a class="btn ghost" href="#sessions">查看場次</a></div>
+  </div>
+  <figure style="margin:0"><picture><source type="image/avif" srcset="./img/courses-hero-640.avif 640w, ./img/courses-hero-960.avif 960w, ./img/courses-hero-1280.avif 1280w" sizes="(max-width: 760px) calc(100vw - 36px), 500px"><img src="./img/courses-hero-960.webp" srcset="./img/courses-hero-640.webp 640w, ./img/courses-hero-960.webp 960w, ./img/courses-hero-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 36px), 500px" width="1672" height="941" fetchpriority="high" alt="實作桌上的筆電與筆記，AI 協助把資料整理成報表"></picture></figure>
+</div></section>
+
+<section class="band" id="sessions" aria-labelledby="sessions-h"><div class="wrap">
+  <h2 id="sessions-h">場次</h2>
+  <div class="sessions" id="session-list"></div>
+  <p class="notice" id="full-notice" hidden></p>
+</div></section>
+
+<section class="band learn" aria-labelledby="learn-h"><div class="wrap">
+  <h2 id="learn-h">新手掌握 AI 應用｜有實作經驗者深化流程設計</h2>
+  <div class="grid3">
+    <div><span class="num">1</span><h3>用 AI 完成日常任務</h3><p>從採購比價、旅遊行程規劃開始，練習把工作交代清楚、檢查 AI 的輸出。</p></div>
+    <div><span class="num">2</span><h3>做出自己的 Skills</h3><p>把重複的工作步驟整理成可重複使用的 Skill，同事也能照同一套方法做。</p></div>
+    <div><span class="num">3</span><h3>串起流程自動化</h3><p>運用 AI Agent 串接任務，做出課後就能帶回公司套用的工作流程。</p></div>
+  </div>
+  <div class="team">
+    <div><h2 style="margin-bottom:10px">三位講師｜跨產業 AI 實務團隊</h2>
+      <ul><li>經濟部 AI 講師</li><li>Google 講師</li><li>生產力中心顧問師</li><li>台大資管背景</li></ul></div>
+    <div><h2 style="margin-bottom:10px">團隊實績</h2>
+      <ul><li>企業 AI 內訓</li><li>知名服飾電商代營運</li><li>跨產業 AI 導入</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="register" aria-labelledby="register-h"><div class="wrap">
+  <h2 id="register-h">報名</h2>
+  <div class="steps">
+    <div class="step"><h3><span class="num" style="margin:0 8px 0 0;width:26px;height:26px;font-size:.9rem">1</span>匯款 NT$1,500</h3>
+      <dl class="bank">
+        <dt>戶名</dt><dd>依利安企業有限公司</dd>
+        <dt>銀行</dt><dd>第一銀行（007）新店分行</dd>
+        <dt>帳號</dt><dd><span id="acct">221-10-017149</span><button class="copy" type="button" data-copy="22110017149">複製</button></dd>
+      </dl>
+    </div>
+    <div class="step"><h3><span class="num" style="margin:0 8px 0 0;width:26px;height:26px;font-size:.9rem">2</span>填寫下方報名表</h3>
+      <p>選擇場次，填入匯款日期與帳號後 5 碼，主辦單位核對後以 Email 確認。每場限 40 位，額滿場次會從表單移除。</p></div>
+  </div>
+  <div class="form-shell"><iframe id="form-frame" title="AI 動起來 報名表單" loading="lazy" src="https://docs.google.com/forms/d/e/1FAIpQLSdc16HkmIDE6yWOGlTx4Pl6gTRiY533SGmeoNejBrR47BN7Ig/viewform?embedded=true">載入中…</iframe></div>
+  <p class="form-alt">表單沒有出現？<a href="https://docs.google.com/forms/d/e/1FAIpQLSdc16HkmIDE6yWOGlTx4Pl6gTRiY533SGmeoNejBrR47BN7Ig/viewform" target="_blank" rel="noopener">在新視窗開啟報名表</a></p>
+</div></section>
+</main>
+
+<div class="dock" aria-hidden="false"><div><strong>NT$1,500／人 <s class="was">NT$3,000</s></strong><small id="dock-note">每場限 40 位</small></div><a class="btn" href="#register">立即報名</a></div>
+
+<footer class="site-footer"><div class="wrap site-footer-grid"><a class="site-logo" href="./index.html"><img src="./img/logo-252.webp" width="126" height="40" loading="lazy" decoding="async" alt="ViviDoo 首頁"></a><div><p class="site-company">依利安企業有限公司</p><address>新北市新店區寶興路45巷6弄10號3F（統帥工業區）<br>公司電話 <a href="tel:+886229152303">02-2915-2303</a><br><a href="mailto:allisonliu33@gmail.com">allisonliu33@gmail.com</a><br><a href="https://elyantw.com">elyantw.com</a></address></div></div></footer>
+
+<script type="module">
+// 場次設定：改日期或名額只改這裡。label 要和 Google 表單「場次」選項文字完全相同。
+const SESSIONS = [
+  { label: '2027/01/07（四）18:30–21:30', cap: 40 },
+  { label: '2027/01/14（四）18:30–21:30', cap: 40 },
+];
+// 部署 Apps Script 網頁應用程式後，把網址貼在這裡；留空則只顯示「每場限 40 位」。
+const SEATS_API = '';
+
+const list = document.querySelector('#session-list');
+const notice = document.querySelector('#full-notice');
+
+function render(taken = {}) {
+  const known = Object.keys(taken).length > 0;
+  const firstOpen = SESSIONS.find(s => (taken[s.label] ?? 0) < s.cap);
+  list.replaceChildren(...SESSIONS.map((s, i) => {
+    const used = Math.min(taken[s.label] ?? 0, s.cap);
+    const full = known && used >= s.cap;
+    const el = document.createElement('article');
+    el.className = 'session';
+    el.dataset.state = full ? 'full' : (known && s === firstOpen && i > 0 ? 'next' : 'open');
+    const [date, time] = s.label.split(/(?<=）)/);
+    el.innerHTML = `<span class="tag">${full ? '額滿' : (i === 0 ? '首場' : '下一場')}</span>
+      <p class="date">${date}</p><p class="time">${time ?? ''}</p>
+      <div class="status"><span>${known ? `已報名 ${used}／${s.cap}` : `每場限 ${s.cap} 位`}</span>
+      <span class="left">${known ? (full ? '請改選下一場' : `剩 ${s.cap - used} 位`) : ''}</span></div>
+      ${known ? `<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="${s.cap}" aria-valuenow="${used}" aria-label="${date} 名額"><i style="width:${used / s.cap * 100}%"></i></div>` : ''}`;
+    return el;
+  }));
+  const fullOnes = known ? SESSIONS.filter(s => (taken[s.label] ?? 0) >= s.cap) : [];
+  if (fullOnes.length && firstOpen) {
+    notice.textContent = `${fullOnes.map(s => s.label.split('）')[0] + '）').join('、')}已額滿，請在報名表選擇 ${firstOpen.label}。`;
+    notice.hidden = false;
+    document.querySelector('#hero-date').textContent = firstOpen.label;
+    document.querySelector('#dock-note').textContent = `${firstOpen.label.split('）')[0]}）剩 ${firstOpen.cap - (taken[firstOpen.label] ?? 0)} 位`;
+  } else if (fullOnes.length) {
+    notice.textContent = '兩場皆已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。';
+    notice.hidden = false;
+  }
+}
+
+render();
+if (SEATS_API) {
+  fetch(SEATS_API).then(r => r.json()).then(d => render(d.taken ?? {})).catch(() => {});
+}
+
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '已複製'; }
+  catch { b.textContent = '請手動複製'; }
+  setTimeout(() => (b.textContent = '複製'), 1800);
+}));
+</script>
+</body>
+</html>
