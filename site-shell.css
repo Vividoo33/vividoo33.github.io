@@ -1,7 +1,7 @@
 /* ViviDoo 全站共用：頁首、內容寬度、頁尾。
    每頁在 </head> 前最後載入，六頁用同一套。 */
 :root {
-  --site-max: 1080px;
+  --site-max: 1360px;
   --site-gutter: clamp(20px, 5vw, 64px);
   --site-measure: 42em;
   --hairline-gold: #c6a469;
