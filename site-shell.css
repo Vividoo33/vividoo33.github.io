@@ -257,3 +257,6 @@ footer.site-footer,
 .hero-band figure img,
 .catalog-banner,
 .consult-visual img { height: auto; }
+/* 「AI 動起來」字標：各頁一致 */
+.ai-mark{font-style:normal;text-decoration:none;color:#f3d9a2}
+.promo .ai-mark{color:#7a571a}

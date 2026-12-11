@@ -51,13 +51,6 @@ footer{border-top:4px solid #c7a66a}
 .hero-band .hero { grid-template-columns: 1fr 1.15fr; position: relative; }
 .hero-band .hero > div { position: relative; z-index: 1; }
 .hero-band .hero h1 { font-size: clamp(42px, 6.6vw, 92px); text-wrap: initial; }
-.hero h1 em {
-  font-style: italic;
-  text-decoration: underline;
-  text-decoration-color: #d9bd87;
-  text-decoration-thickness: .055em;
-  text-underline-offset: .15em;
-}
 .hero-band .hero h1+p, .hero-band .label, .hero-band figcaption { color: #e7f4ef; }
 .hero-band .button, footer .button { background: #e9d3aa; color: #252318; }
 .hero-band figure { position: relative; isolation: isolate; }
@@ -157,7 +150,7 @@ body { background:#f8f6f0; }
 <main>
 <div class="hero-band"><section class="wrap hero"><div>
 <p class="label">ViviDoo 企業 AI 內訓</p>
-<h1>讓 <em>AI</em> 動起來</h1>
+<h1>讓 <em class="ai-mark">AI</em> 動起來</h1>
 <p class="tagline">讓 AI 成為你的好幫手</p><p>從觀念到實操，帶團隊把語言模型、Agent 和 Skill 用進每天的工作。</p>
 <div class="actions"><a class="button" href="#contact">洽詢企業內訓</a><a href="#services">探索服務</a></div>
 </div><figure><picture><source type="image/avif" srcset="./img/home-hero-640.avif 640w, ./img/home-hero-960.avif 960w, ./img/home-hero-1280.avif 1280w" sizes="(max-width: 720px) calc(100vw - 36px), 700px"><img src="./img/home-hero-960.webp" srcset="./img/home-hero-640.webp 640w, ./img/home-hero-960.webp 960w, ./img/home-hero-1280.webp 1280w" sizes="(max-width: 720px) calc(100vw - 36px), 700px" width="1586" height="992" fetchpriority="high" decoding="async" alt="AI 彙整報表，男女同事騰出時間一起討論新點子"></picture></figure></section>
