@@ -20,6 +20,7 @@ h1,h2,h3,p{margin:0}
 h2{font-size:clamp(1.4rem,2.6vw,1.8rem);line-height:1.3;margin-bottom:18px}
 section[id]{scroll-margin-top:16px}
 .band{padding-block:clamp(36px,6vw,64px)}
+#register{padding-top:0}
 
 /* 主視覺 */
 .hero{background:radial-gradient(ellipse at 86% 0%,#23736e,transparent 52%),var(--deep);color:#fffaf0}
@@ -62,24 +63,7 @@ section[id]{scroll-margin-top:16px}
 .notice{margin-top:14px;padding:12px 16px;border-radius:10px;background:#f4ead7;color:#5b4320;font-weight:650}
 .notice[hidden]{display:none}
 
-/* 課程內容 */
-.learn{background:#fff}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,32px)}
-.grid3 h3{font-size:1.12rem;margin-bottom:6px}
-.grid3 p{color:var(--muted)}
-.num{display:inline-grid;place-items:center;width:32px;height:32px;margin-bottom:10px;border-radius:50%;background:var(--aqua);color:var(--teal);font-weight:800}
-.team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);margin-top:clamp(32px,5vw,52px)}
-.team ul{margin:0;padding-inline-start:1.2em;color:var(--muted)}
-.team li+li{margin-top:4px}
-
 /* 報名 */
-.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px}
-.step{padding:20px 22px;border-radius:12px;background:#fff;box-shadow:0 1px 2px #063e3910,0 4px 14px #063e390a}
-.step h3{font-size:1.05rem;margin-bottom:8px}
-.bank{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0}
-.bank dt{color:var(--muted)}
-.bank dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
-.copy{margin-left:8px;padding:1px 10px;border:1px solid #b58f53;border-radius:6px;background:#fffdf8;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer}
 .form-shell{border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 2px #063e3910,0 4px 14px #063e390a}
 .form-shell iframe{display:block;width:100%;height:2300px;border:0}
 .form-alt{margin-top:12px;color:var(--muted);font-size:.92rem}
@@ -93,14 +77,13 @@ section[id]{scroll-margin-top:16px}
 @media (max-width:760px){
   .hero .wrap{grid-template-columns:1fr}
   .hero figure{order:-1}
-  .grid3,.team,.steps{grid-template-columns:1fr}
   .form-shell iframe{height:2600px}
   .dock{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--site-gutter,18px) calc(10px + env(safe-area-inset-bottom));background:#fffdf8;box-shadow:0 -4px 16px #063e391a}
   .dock strong{display:block;font-size:1.1rem}
   .dock small{color:var(--muted)}
   .dock .btn{min-height:44px}
 }
-.btn:focus-visible,.copy:focus-visible{outline:3px solid #008679;outline-offset:3px}
+.btn:focus-visible{outline:3px solid #008679;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
 <link rel="stylesheet" href="./site-shell.css">
@@ -131,34 +114,7 @@ section[id]{scroll-margin-top:16px}
   <p class="notice" id="full-notice" hidden></p>
 </div></section>
 
-<section class="band learn" aria-labelledby="learn-h"><div class="wrap">
-  <h2 id="learn-h">新手掌握 AI 應用｜有實作經驗者深化流程設計</h2>
-  <div class="grid3">
-    <div><span class="num">1</span><h3>用 AI 完成日常任務</h3><p>從採購比價、旅遊行程規劃開始，練習把工作交代清楚、檢查 AI 的輸出。</p></div>
-    <div><span class="num">2</span><h3>做出自己的 Skills</h3><p>把重複的工作步驟整理成可重複使用的 Skill，同事也能照同一套方法做。</p></div>
-    <div><span class="num">3</span><h3>串起流程自動化</h3><p>運用 AI Agent 串接任務，做出課後就能帶回公司套用的工作流程。</p></div>
-  </div>
-  <div class="team">
-    <div><h2 style="margin-bottom:10px">三位講師｜跨產業 AI 實務團隊</h2>
-      <ul><li>經濟部 AI 講師</li><li>Google 講師</li><li>生產力中心顧問師</li><li>台大資管背景</li></ul></div>
-    <div><h2 style="margin-bottom:10px">團隊實績</h2>
-      <ul><li>企業 AI 內訓</li><li>知名服飾電商代營運</li><li>跨產業 AI 導入</li></ul></div>
-  </div>
-</div></section>
-
-<section class="band" id="register" aria-labelledby="register-h"><div class="wrap">
-  <h2 id="register-h">報名</h2>
-  <div class="steps">
-    <div class="step"><h3><span class="num" style="margin:0 8px 0 0;width:26px;height:26px;font-size:.9rem">1</span>匯款 NT$1,500</h3>
-      <dl class="bank">
-        <dt>戶名</dt><dd>依利安企業有限公司</dd>
-        <dt>銀行</dt><dd>第一銀行（007）新店分行</dd>
-        <dt>帳號</dt><dd><span id="acct">221-10-017149</span><button class="copy" type="button" data-copy="22110017149">複製</button></dd>
-      </dl>
-    </div>
-    <div class="step"><h3><span class="num" style="margin:0 8px 0 0;width:26px;height:26px;font-size:.9rem">2</span>填寫下方報名表</h3>
-      <p>在上方場次按「報名這場」，填入匯款日期與帳號後 5 碼，主辦單位核對後以 Email 確認。每場限 40 位，額滿即停止報名。</p></div>
-  </div>
+<section class="band" id="register" aria-label="報名表"><div class="wrap">
   <h3 class="form-head" id="form-head">報名場次：<span id="form-for"></span></h3>
   <div class="form-shell" id="form-shell"><iframe id="form-frame" title="AI 動起來 報名表單" loading="lazy">載入中…</iframe></div>
   <p class="form-alt">表單沒有出現？<a id="form-alt" href="https://docs.google.com/forms/d/e/1FAIpQLSdc16HkmIDE6yWOGlTx4Pl6gTRiY533SGmeoNejBrR47BN7Ig/viewform" target="_blank" rel="noopener">在新視窗開啟報名表</a></p>
@@ -242,11 +198,6 @@ if (SEATS_API) {
   }).catch(() => {});
 }
 
-document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '已複製'; }
-  catch { b.textContent = '請手動複製'; }
-  setTimeout(() => (b.textContent = '複製'), 1800);
-}));
 </script>
 </body>
 </html>
