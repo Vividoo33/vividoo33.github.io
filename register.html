@@ -142,7 +142,7 @@ const frame = document.querySelector('#form-frame');
 const shell = document.querySelector('#form-shell');
 new ResizeObserver(([e]) => {
   const w = e.contentRect.width;
-  if (w) shell.style.setProperty('--s', (w < 760 ? 1.2 : Math.min(1.6, Math.max(1, w / 880))).toFixed(3));
+  if (w) shell.style.setProperty('--s', (w < 760 ? 1.2 : Math.min(1.8, Math.max(1, w / 800))).toFixed(3));
 }).observe(shell);
 const formAlt = document.querySelector('#form-alt');
 const formFor = document.querySelector('#form-for');
