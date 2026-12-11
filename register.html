@@ -207,16 +207,13 @@ function render() {
   // 只顯示到第一個還有名額的場次：前一場額滿，下一場才出現
   const visible = SESSIONS.filter((s, i) => SESSIONS.slice(0, i).every(isFull));
   list.replaceChildren(...visible.map((s, i) => {
-    const info = seats?.[s.id];
     const full = isFull(s);
     const el = document.createElement('article');
     el.className = 'session';
     el.dataset.state = full ? 'full' : (s === selected ? 'next' : 'open');
     el.innerHTML = `<span class="tag">${full ? '額滿' : (i === 0 ? '首場' : '新場次')}</span>
       <p class="date">${s.date}</p><p class="time">${s.time}</p>
-      <div class="status"><span>${info ? `已報名 ${info.taken}／${s.cap}` : `每場限 ${s.cap} 位`}</span>
-      <span class="left">${info && !full ? `剩 ${s.cap - info.taken} 位` : ''}</span></div>
-      ${info ? `<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="${s.cap}" aria-valuenow="${info.taken}" aria-label="${s.date} 名額"><i style="width:${info.taken / s.cap * 100}%"></i></div>` : ''}
+      <div class="status"><span>每場限 ${s.cap} 位</span></div>
       <button class="btn pick" type="button" ${full ? 'disabled' : ''}>${full ? '已額滿' : (s === selected ? '填寫這場報名表' : '報名這場')}</button>`;
     el.querySelector('button').addEventListener('click', () => select(s, true));
     return el;
@@ -226,7 +223,7 @@ function render() {
   if (fulls.length && open) {
     notice.textContent = `${fulls.map(s => s.date).join('、')}已額滿，請報名 ${open.date}場次。`;
     document.querySelector('#hero-date').textContent = open.date + open.time;
-    document.querySelector('#dock-note').textContent = seats?.[open.id] ? `${open.date}剩 ${open.cap - seats[open.id].taken} 位` : '每場限 40 位';
+    document.querySelector('#dock-note').textContent = `${open.date}｜每場限 ${open.cap} 位`;
   } else if (fulls.length) {
     notice.textContent = '兩場皆已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。';
     shell.hidden = true;
