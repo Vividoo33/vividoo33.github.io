@@ -25,14 +25,13 @@ select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #c5d3d3;
 #status{margin:12px 0 0;min-height:1.6em;font-weight:650}
 #status.ok{color:var(--ok)} #status.warn{color:var(--warn)} #status.err{color:var(--err)}
 #help{border-left:4px solid var(--gold)}
-#help h2,details h2{font-size:1.05rem;margin:0 0 6px;color:var(--teal)}
-#help ul,details ul{margin:6px 0 0;padding-left:1.2em}
+#help h2{font-size:1.05rem;margin:0 0 6px;color:var(--teal)}
+#help ul{margin:6px 0 0;padding-left:1.2em}
 #history{list-style:none;margin:8px 0 0;padding:0}
 #history li{display:flex;gap:12px;justify-content:space-between;padding:8px 0;border-top:1px solid #e3ecec}
 #history li:first-child{border-top:0}
 #history time{color:var(--muted);font-variant-numeric:tabular-nums}
 a{color:var(--teal2)}
-details summary{cursor:pointer;font-weight:700;color:var(--teal)}
 .small{color:var(--muted);font-size:.9rem}
 [hidden]{display:none!important}
 </style>
@@ -69,16 +68,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--teal)}
     <p class="small" id="popupHint" hidden>瀏覽器擋住了報到小視窗。請點上面紀錄裡的編號手動開啟，或在網址列允許本站的彈出式視窗。</p>
   </section>
 
-  <section class="card">
-    <details>
-      <summary>為什麼要用這一頁？</summary>
-      <ul>
-        <li>原本的報到頁是 Google Apps Script 網頁，Google 不讓這類網頁在頁面內開鏡頭（Mac、Windows 都一樣）。</li>
-        <li>這一頁只負責用鏡頭讀 QR，報到資料仍然由原本的報到頁處理、需要 PIN，這一頁本身不存任何學員資料。</li>
-        <li>用手機時，直接用相機 App 掃學員 QR 就會打開報到頁，不需要這一頁。</li>
-      </ul>
-    </details>
-  </section>
 </main>
 <canvas id="cv" hidden></canvas>
 
