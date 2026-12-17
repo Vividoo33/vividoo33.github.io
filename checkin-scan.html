@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>現場報到｜電腦鏡頭掃描｜ViviDoo</title>
+<style>
+:root{--teal:#05554f;--teal2:#008679;--gold:#d4b26a;--ink:#1f2d33;--muted:#5d6e74;--bg:#eef5f5;--card:#fff;--ok:#0a7a4b;--warn:#9a6a3a;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{margin:0 0 4px;font-size:1.5rem;color:var(--teal)}
+.lead{margin:0 0 16px;color:var(--muted)}
+.card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 1px 3px #063e3914;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--teal2);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+button.ghost{background:#e4ecec;color:var(--teal)}
+button:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid #008679;outline-offset:2px}
+label{color:var(--muted);font-size:.95rem}
+select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #c5d3d3;max-width:100%}
+.viewer{position:relative;margin-top:14px;border-radius:12px;overflow:hidden;background:#0b1f24;aspect-ratio:16/9;max-width:640px}
+.viewer video{width:100%;height:100%;object-fit:cover;display:block}
+.viewer .frame{position:absolute;inset:0;margin:auto;width:46%;aspect-ratio:1;border:3px solid var(--gold);border-radius:14px;box-shadow:0 0 0 999px #0b1f2455;pointer-events:none}
+#status{margin:12px 0 0;min-height:1.6em;font-weight:650}
+#status.ok{color:var(--ok)} #status.warn{color:var(--warn)} #status.err{color:var(--err)}
+#help{border-left:4px solid var(--gold)}
+#help h2,details h2{font-size:1.05rem;margin:0 0 6px;color:var(--teal)}
+#help ul,details ul{margin:6px 0 0;padding-left:1.2em}
+#history{list-style:none;margin:8px 0 0;padding:0}
+#history li{display:flex;gap:12px;justify-content:space-between;padding:8px 0;border-top:1px solid #e3ecec}
+#history li:first-child{border-top:0}
+#history time{color:var(--muted);font-variant-numeric:tabular-nums}
+a{color:var(--teal2)}
+details summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.small{color:var(--muted);font-size:.9rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>現場報到｜電腦鏡頭掃描</h1>
+  <p class="lead">用 Mac 或 Windows 電腦的內建鏡頭（或外接網路攝影機）掃學員的報到 QR Code。掃到後，會在另一個小視窗打開該學員的報到頁。</p>
+
+  <section class="card" aria-label="掃描控制">
+    <div class="bar">
+      <button id="start" type="button">開啟鏡頭</button>
+      <button id="stop" class="ghost" type="button" hidden>關閉鏡頭</button>
+      <label id="camwrap" hidden>鏡頭　<select id="cams" aria-label="選擇鏡頭"></select></label>
+    </div>
+    <div class="viewer" id="viewer" hidden><video id="vid" autoplay muted playsinline aria-label="鏡頭畫面"></video><div class="frame" aria-hidden="true"></div></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="small" id="tip" hidden>建議把這個掃描頁放在螢幕左半邊、報到小視窗放右半邊；第一次在小視窗輸入工作人員 PIN，同一台電腦會記住。</p>
+  </section>
+
+  <section class="card" id="help" aria-label="鏡頭權限說明" hidden>
+    <h2>鏡頭打不開時，請依序檢查</h2>
+    <ul>
+      <li><b>瀏覽器：</b>點網址列左邊的鎖頭（或相機）圖示 → 「鏡頭」改成「允許」，再重新整理本頁。</li>
+      <li><b>Mac：</b>系統設定 → 隱私權與安全性 → 相機 → 打開你正在用的瀏覽器（Chrome、Edge 或 Safari），然後完全關閉瀏覽器再重開。</li>
+      <li><b>Windows：</b>設定 → 隱私權與安全性 → 相機 → 打開「相機存取」與「讓應用程式存取您的相機」，再打開「讓傳統型應用程式存取您的相機」。</li>
+      <li>請用 Chrome 或 Edge 的一般視窗開啟，不要在 LINE、Facebook 或預覽視窗裡開。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="lastcard" aria-label="掃描紀錄" hidden>
+    <strong>本次掃描紀錄</strong>
+    <ul id="history"></ul>
+    <p class="small" id="popupHint" hidden>瀏覽器擋住了報到小視窗。請點上面紀錄裡的編號手動開啟，或在網址列允許本站的彈出式視窗。</p>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>為什麼要用這一頁？</summary>
+      <ul>
+        <li>原本的報到頁是 Google Apps Script 網頁，Google 不讓這類網頁在頁面內開鏡頭（Mac、Windows 都一樣）。</li>
+        <li>這一頁只負責用鏡頭讀 QR，報到資料仍然由原本的報到頁處理、需要 PIN，這一頁本身不存任何學員資料。</li>
+        <li>用手機時，直接用相機 App 掃學員 QR 就會打開報到頁，不需要這一頁。</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<canvas id="cv" hidden></canvas>
+
+<script src="vendor/jsQR.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 只接受「報到網址 ?id=報名編號」的 QR（學員 QR 的內容），其他 QR 一律不開。
+  var CHECKIN_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+|macros)\/s\/[A-Za-z0-9_-]+\/exec\?id=[A-Za-z0-9-]{3,40}$/;
+  function parseCheckinUrl(text) {
+    text = String(text || '').trim();
+    return CHECKIN_RE.test(text) ? text : null;
+  }
+
+  var stream = null, scanning = false, timer = 0, win = null, audio = null;
+  var lastUrl = '', lastAt = 0, lastBad = '', lastBadAt = 0, history = [];
+  var cv = $('cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+
+  function say(msg, kind) { var s = $('status'); s.textContent = msg || ''; s.className = kind || ''; }
+
+  // 按「開啟鏡頭」的當下先開好報到小視窗，之後掃到只要換網址，不會被瀏覽器當成彈出廣告擋掉。
+  function openWin(url) {
+    try {
+      if (!win || win.closed) {
+        win = window.open(url || 'about:blank', 'checkin', 'popup=yes,width=520,height=780');
+        if (win && !url) {
+          try {
+            win.document.title = '報到頁';
+            win.document.body.innerHTML = '<p style="font:18px -apple-system,PingFang TC,Microsoft JhengHei,sans-serif;padding:28px;color:#05554f">等待掃描學員 QR Code…</p>';
+            win.opener = null;
+          } catch (e) {}
+        }
+      } else if (url) {
+        win.location.href = url;
+        win.focus();
+      }
+    } catch (e) { win = null; }
+    var blocked = !(win && !win.closed);
+    $('popupHint').hidden = !blocked;
+    if (blocked) $('lastcard').hidden = false;
+  }
+
+  function beep() {
+    try {
+      if (!audio) return;
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880; g.gain.value = 0.08;
+      o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + 0.12);
+    } catch (e) {}
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function record(url) {
+    var id = '';
+    try { id = new URL(url).searchParams.get('id') || ''; } catch (e) {}
+    var d = new Date();
+    history.unshift({ url: url, id: id, t: pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) });
+    history = history.slice(0, 12);
+    var ul = $('history');
+    ul.textContent = '';
+    history.forEach(function (h) {
+      var li = document.createElement('li'), a = document.createElement('a'), t = document.createElement('time');
+      a.href = h.url; a.target = 'checkin'; a.textContent = h.id || h.url;
+      t.textContent = h.t;
+      li.appendChild(a); li.appendChild(t); ul.appendChild(li);
+    });
+    $('lastcard').hidden = false;
+    return id;
+  }
+
+  function onDecoded(text) {
+    var url = parseCheckinUrl(text), now = Date.now();
+    if (!url) {
+      if (text !== lastBad || now - lastBadAt > 4000) {
+        lastBad = text; lastBadAt = now;
+        say('掃到的不是報到 QR Code，請確認是學員的報到 QR。', 'warn');
+      }
+      return false;
+    }
+    if (url === lastUrl && now - lastAt < 10000) return false;   // 同一張 QR 10 秒內不重複開
+    lastUrl = url; lastAt = now;
+    beep();
+    openWin(url);
+    var id = record(url);
+    say('已掃到 ' + (id || '報到 QR') + '，報到頁已在另一個視窗打開。', 'ok');
+    return true;
+  }
+
+  function tick() {
+    if (!scanning) return;
+    timer = setTimeout(tick, 120);
+    var v = $('vid');
+    if (v.readyState < 2 || !v.videoWidth) return;
+    var scale = Math.min(1, 960 / v.videoWidth);
+    cv.width = Math.round(v.videoWidth * scale);
+    cv.height = Math.round(v.videoHeight * scale);
+    ctx.drawImage(v, 0, 0, cv.width, cv.height);
+    var img = ctx.getImageData(0, 0, cv.width, cv.height);
+    var q = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+    if (q && q.data) onDecoded(q.data);
+  }
+
+  var MSG = {
+    NotAllowedError: '鏡頭被擋住了（NotAllowedError）。請依下方步驟開啟鏡頭權限。',
+    PermissionDeniedError: '鏡頭被擋住了（PermissionDeniedError）。請依下方步驟開啟鏡頭權限。',
+    NotFoundError: '找不到鏡頭。請確認電腦有內建或外接鏡頭，而且已經接好。',
+    DevicesNotFoundError: '找不到鏡頭。請確認電腦有內建或外接鏡頭，而且已經接好。',
+    NotReadableError: '鏡頭正被別的程式使用（例如 Zoom、Teams、Meet 或另一個瀏覽器分頁）。請先關掉它們再試。',
+    TrackStartError: '鏡頭正被別的程式使用（例如 Zoom、Teams、Meet 或另一個瀏覽器分頁）。請先關掉它們再試。',
+    OverconstrainedError: '這支鏡頭不符合要求，請在「鏡頭」選單換一支。'
+  };
+  function camFail(e) {
+    var n = (e && e.name) || '';
+    say(MSG[n] || ('無法開啟鏡頭（' + (n || '未知錯誤') + '）。'), 'err');
+    $('help').hidden = !/NotAllowed|PermissionDenied/.test(n);
+    stop(true);
+  }
+
+  function start(deviceId) {
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      say('這個瀏覽器不能使用鏡頭，請改用 Chrome 或 Edge，並確認網址是 https 開頭。', 'err');
+      return;
+    }
+    if (typeof jsQR === 'undefined') { say('掃描元件沒有載入，請重新整理本頁。', 'err'); return; }
+    if (!deviceId) {
+      openWin();
+      try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.resume) audio.resume(); } catch (e) {}
+    }
+    stop(true);
+    say('正在開啟鏡頭…');
+    var video = { width: { ideal: 1280 }, height: { ideal: 720 } };
+    if (deviceId) video.deviceId = { exact: deviceId }; else video.facingMode = { ideal: 'environment' };
+    navigator.mediaDevices.getUserMedia({ video: video, audio: false }).then(function (s) {
+      stream = s;
+      var v = $('vid');
+      v.srcObject = s;
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      $('viewer').hidden = false; $('start').hidden = true; $('stop').hidden = false; $('tip').hidden = false;
+      $('help').hidden = true;
+      scanning = true; tick();
+      say('請把學員的 QR Code 對準框內。');
+      listCams(s);
+    }).catch(camFail);
+  }
+
+  function listCams(s) {
+    if (!navigator.mediaDevices.enumerateDevices) return;
+    navigator.mediaDevices.enumerateDevices().then(function (ds) {
+      var cams = ds.filter(function (d) { return d.kind === 'videoinput'; });
+      var sel = $('cams'), cur = '';
+      try { cur = s.getVideoTracks()[0].getSettings().deviceId || ''; } catch (e) {}
+      sel.textContent = '';
+      cams.forEach(function (c, i) {
+        var o = document.createElement('option');
+        o.value = c.deviceId; o.textContent = c.label || ('鏡頭 ' + (i + 1));
+        if (c.deviceId === cur) o.selected = true;
+        sel.appendChild(o);
+      });
+      $('camwrap').hidden = cams.length < 2;
+    }).catch(function () {});
+  }
+
+  function stop(keepUi) {
+    scanning = false; clearTimeout(timer);
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    $('vid').srcObject = null;
+    if (!keepUi) {
+      $('viewer').hidden = true; $('stop').hidden = true; $('start').hidden = false; $('camwrap').hidden = true;
+      say('鏡頭已關閉。');
+    }
+  }
+
+  $('start').addEventListener('click', function () { start(); });
+  $('stop').addEventListener('click', function () { stop(); });
+  $('cams').addEventListener('change', function (e) { start(e.target.value); });
+  window.addEventListener('pagehide', function () { stop(true); });
+
+  // 測試用：讓自動測試可以直接餵入 QR 內容
+  window.checkinScan = { parse: parseCheckinUrl, handle: onDecoded };
+})();
+</script>
+</body>
+</html>
