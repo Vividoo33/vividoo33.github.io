@@ -148,6 +148,7 @@ const formAlt = document.querySelector('#form-alt');
 const formFor = document.querySelector('#form-for');
 let seats = null;      // { id: { taken, full } }，讀不到時為 null
 let selected = null;
+let loaded = 0;        // 目前這份表單在 iframe 內載入的次數（第 1 次＝表單出現）
 
 const isFull = s => !!seats?.[s.id]?.full;
 const firstOpen = () => SESSIONS.find(s => !isFull(s));
@@ -157,7 +158,7 @@ function select(s, scroll) {
   selected = s;
   formFor.textContent = `${s.date}${s.time}`;
   const url = s.form + (s.form.includes('?') ? '&' : '?') + 'embedded=true';
-  if (frame.dataset.src !== url) { frame.src = url; frame.dataset.src = url; }
+  if (frame.dataset.src !== url) { loaded = 0; frame.src = url; frame.dataset.src = url; }
   formAlt.href = s.form;
   shell.hidden = false;
   render();
@@ -193,6 +194,16 @@ function render() {
     document.querySelectorAll('a[href="#register"]').forEach(a => { a.textContent = '已額滿'; a.setAttribute('aria-disabled', 'true'); a.classList.add('disabled'); });
   }
 }
+
+// 送出後，Google 表單會在 iframe 內換成「確認頁」。確認頁很短、顯示在 iframe 最上面，
+// 但外層網頁還停在原本「提交」按鈕的位置（表單最下面），手機上就變成一片空白。
+// iframe 第 1 次載入＝表單出現；之後再載入＝已送出（或進入「修改回覆」），把頁面捲回表單最上面。
+// 只在使用者已經捲過表單頂端時才捲動，所以頁面剛開啟時不會被拉動。
+frame.addEventListener('load', () => {
+  if (++loaded < 2) return;
+  if (frame.getBoundingClientRect().top >= 0) return;
+  document.querySelector('#register').scrollIntoView({ behavior: 'auto', block: 'start' });
+});
 
 select(SESSIONS[0]);
 if (SEATS_API) {
