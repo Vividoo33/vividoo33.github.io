@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI 動起來｜課程資料下載｜ViviDoo</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<style>
+:root{color-scheme:light;--ink:#123c3b;--paper:#f8f6f0;--deep:#082f32;--gold-sheen:linear-gradient(150deg,#dfbf80,#efd7a4 37%,#c5a064 68%,#d8b77c)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,"PingFang TC",sans-serif}
+a{color:inherit;text-underline-offset:.25em}
+h1,p{margin:0}
+main{flex:1;display:grid;align-items:center;background:radial-gradient(ellipse at 86% 0%,#23736e,transparent 52%),var(--deep);color:#fffaf0}
+.claim{padding-block:clamp(40px,8vw,88px)}
+.claim>*{max-width:560px}
+h1{font-size:clamp(40px,6.4vw,72px);line-height:1.12;letter-spacing:-.04em}
+h1 span{display:block;margin-top:.35em;font-size:clamp(21px,2.6vw,28px);line-height:1.4;letter-spacing:0;color:#f6dda6}
+form,.result{margin-top:28px}
+label{display:block;margin-bottom:8px;font-weight:650}
+.row{display:flex;gap:12px}
+input{flex:1;min-width:0;min-height:52px;padding:0 16px;border:1px solid #7f9c96;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+input[aria-invalid="true"]{border-color:#ffb4a3;box-shadow:0 0 0 2px #ffb4a3}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border:1px solid #b58f53;border-radius:8px;background:var(--gold-sheen);color:#252318;font:inherit;font-weight:750;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn:disabled{opacity:.7;cursor:progress}
+input:focus-visible,.btn:focus-visible,.message a:focus-visible{outline:3px solid #7fe0d0;outline-offset:3px}
+.message{margin-top:14px;color:#ffd9cf;font-weight:650}
+.message:empty{display:none}
+[hidden]{display:none!important}
+@media (max-width:540px){.row{flex-direction:column}input{flex:none}.btn{width:100%}}
+</style>
+<link rel="stylesheet" href="./site-shell.css">
+<link rel="icon" href="./favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="./img/favicon-32.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+</head>
+<body>
+<header class="site-header"><div class="wrap site-bar"><a class="site-logo" href="./index.html"><img src="./img/logo-252.webp" width="126" height="40" alt="ViviDoo 首頁"></a><nav class="site-nav" aria-label="主選單"><a href="./index.html">首頁</a><a href="./courses.html" aria-current="page">課程</a><a href="./consulting.html">顧問與自動化</a><a href="./cases.html">合作案例</a><a href="./about.html">關於我們</a></nav><a class="site-contact" href="./contact.html">聯絡我們</a></div></header>
+
+<main>
+<div class="wrap claim">
+  <h1><em class="ai-mark">AI</em> 動起來<span>課程資料下載</span></h1>
+  <form id="claim-form" method="post" action="https://script.google.com/macros/s/AKfycbxkfofjZ1gx2Ka6Q3wkD2GCCghGRrL_3UYufPPkDBKVE5Qs1xmgal7_x-qw6FECQQrR/exec" novalidate>
+    <label for="email">報名時填寫的 Email</label>
+    <div class="row">
+      <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-invalid="false" aria-describedby="message">
+      <button class="btn" id="submit">取得課程連結</button>
+    </div>
+  </form>
+  <p class="message" id="message" role="alert"></p>
+  <div class="result" id="result" hidden><a class="btn" id="download">開啟課程資料</a></div>
+</div>
+</main>
+
+<footer class="site-footer"><div class="wrap site-footer-grid"><a class="site-logo" href="./index.html"><img src="./img/logo-252.webp" width="126" height="40" loading="lazy" decoding="async" alt="ViviDoo 首頁"></a><div><p class="site-company">依利安企業有限公司</p><address>新北市新店區寶興路45巷6弄10號3F（統帥工業區）<br>公司電話 <a href="tel:+886229152303">02-2915-2303</a><br><a href="mailto:allisonliu33@gmail.com">allisonliu33@gmail.com</a><br><a href="https://elyantw.com">elyantw.com</a></address></div></div></footer>
+
+<script type="module">
+// 名單與 Google Drive 連結都在 apps-script/registration-seats.gs 的 doPost，這一頁不含任何連結或名單。
+const CONTACT = 'allisonliu33@gmail.com';
+const MESSAGES = {
+  invalid: '請輸入完整的 Email，例如 name@example.com。',
+  not_found: '名單中找不到這個 Email，請確認和報名時填的一樣。需要協助請來信 ',
+  not_ready: '你在名單中，課程資料尚未開放，請稍後再回來。',
+  busy: '目前查詢人數較多，請 10 分鐘後再試。',
+  error: '暫時無法查詢，請稍後再試。需要協助請來信 ',
+};
+const form = document.querySelector('#claim-form');
+const input = document.querySelector('#email');
+const submit = document.querySelector('#submit');
+const message = document.querySelector('#message');
+const result = document.querySelector('#result');
+const download = document.querySelector('#download');
+
+function show(status) {
+  const text = MESSAGES[status] ?? MESSAGES.error;
+  message.replaceChildren(text);
+  if (text.endsWith(' ')) {
+    const link = document.createElement('a');
+    link.href = `mailto:${CONTACT}`;
+    link.textContent = CONTACT;
+    message.append(link);
+  }
+  if (status === 'invalid' || status === 'not_found') {
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+  }
+}
+
+function driveUrl(value) {
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || !['drive.google.com', 'docs.google.com'].includes(url.hostname)) throw new Error('DOWNLOAD_URL 不是 Google Drive 連結');
+  // LINE 內建瀏覽器無法登入 Google，改用 Safari／Chrome 開啟。
+  if (/\bLine\//i.test(navigator.userAgent)) url.searchParams.set('openExternalBrowser', '1');
+  return url.href;
+}
+
+input.addEventListener('input', () => {
+  input.setAttribute('aria-invalid', 'false');
+  message.replaceChildren();
+});
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submit.disabled) return;
+  message.replaceChildren();
+  input.value = input.value.normalize('NFKC').replace(/\s+/g, '');
+  if (!input.checkValidity()) return show('invalid');
+  submit.disabled = true;
+  submit.textContent = '查詢中…';
+  try {
+    const response = await fetch(form.action, { method: 'POST', body: new URLSearchParams({ email: input.value }), signal: AbortSignal.timeout(30000) });
+    const data = await response.json();
+    if (data.status !== 'ok') return show(data.status);
+    download.href = driveUrl(data.url);
+    form.hidden = true;
+    result.hidden = false;
+    download.focus();
+  } catch (error) {
+    console.error(error);
+    show('error');
+  } finally {
+    submit.disabled = false;
+    submit.textContent = '取得課程連結';
+  }
+});
+</script>
+</body>
+</html>

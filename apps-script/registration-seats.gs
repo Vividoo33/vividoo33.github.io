@@ -9,7 +9,13 @@
  * 2. 執行 setup 並授權（會建立觸發器、更新表單標題、發布表單；不動表單說明以保留格式）。
  *    執行紀錄會印出兩份表單的公開網址。
  * 3. 部署 → 新增部署作業 → 網頁應用程式；執行身分「我」、存取權「所有人」。
- * 4. 網頁應用程式網址貼到 register.html 的 SEATS_API。
+ * 4. 網頁應用程式網址貼到 register.html 的 SEATS_API 與 download.html 的 API。
+ *
+ * 學員下載頁（download.html）：專案設定 → 指令碼屬性，新增下列屬性。改屬性立即生效，不用重新部署。
+ *   DOWNLOAD_URL    課程資料的 Google Drive 連結；沒填就顯示「尚未開放」。
+ *   EXTRA_EMAILS    選填，沒走表單但可下載的 Email，用逗號分隔。
+ *   BLOCKED_EMAILS  選填，有報名但不可下載的 Email（例如未付款），用逗號分隔。
+ * 這個檔案在公開的 repo，連結與 Email 不要寫進程式碼。
  */
 const SESSIONS = [
   { id: '0107', formId: '1JTW_wbgGobDCFV40XYlsieJs2bPq2qOsjTO-bzftVRY', date: '2027/01/07（四）18:30–21:30', cap: 30 },
@@ -64,4 +70,49 @@ function doGet() {
   });
   return ContentService.createTextOutput(JSON.stringify({ sessions }))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+const EMAIL_QUESTION = 'Email';
+const MAX_MISSES = 60; // 10 分鐘內查無名單的總次數上限，擋大量猜 Email
+
+/** 學員下載頁用：Email 在名單內才回傳課程連結。 */
+function doPost(e) {
+  return ContentService.createTextOutput(JSON.stringify(lookup_(e)))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function lookup_(e) {
+  const email = normalize_(e && e.parameter && e.parameter.email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { status: 'invalid' };
+
+  const cache = CacheService.getScriptCache();
+  const key = `misses-${Math.floor(Date.now() / 600000)}`;
+  const misses = Number(cache.get(key)) || 0;
+  if (misses >= MAX_MISSES) return { status: 'busy' };
+
+  const props = PropertiesService.getScriptProperties();
+  const listed = name => (props.getProperty(name) || '').split(/[,，;；\s]+/).map(normalize_).includes(email);
+  if (listed('BLOCKED_EMAILS') || !(listed('EXTRA_EMAILS') || registered_(email))) {
+    cache.put(key, String(misses + 1), 600);
+    return { status: 'not_found' };
+  }
+  const url = (props.getProperty('DOWNLOAD_URL') || '').trim();
+  return url ? { status: 'ok', url } : { status: 'not_ready' };
+}
+
+function registered_(email) {
+  return SESSIONS.some(s => {
+    const form = FormApp.openById(s.formId);
+    const item = form.getItems().find(i => i.getTitle().trim() === EMAIL_QUESTION);
+    if (!item) throw new Error(`表單 ${s.id} 找不到「${EMAIL_QUESTION}」題目`);
+    return form.getResponses().some(r => {
+      const answer = r.getResponseForItem(item);
+      return !!answer && normalize_(answer.getResponse()) === email;
+    });
+  });
+}
+
+/** 全形轉半形、去空白、轉小寫，避免手機輸入法造成比對失敗。 */
+function normalize_(value) {
+  return String(value || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
 }
