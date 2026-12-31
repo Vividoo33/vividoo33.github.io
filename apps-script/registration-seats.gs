@@ -2,7 +2,7 @@
  * AI 動起來｜兩場報名表名額控制（獨立 Apps Script 專案）
  *
  * 每一場是一份獨立的 Google 表單。收到報名就重算該場人數，
- * 滿 40 位就關閉那份表單；報名頁透過 doGet 讀人數，把額滿場次的按鈕鎖起來。
+ * 滿 25 位就關閉那份表單；報名頁透過 doGet 讀人數，把額滿場次的按鈕鎖起來。
  *
  * 安裝：
  * 1. script.google.com 新增專案，貼上這整份並儲存。
@@ -12,8 +12,8 @@
  * 4. 網頁應用程式網址貼到 register.html 的 SEATS_API。
  */
 const SESSIONS = [
-  { id: '0107', formId: '1JTW_wbgGobDCFV40XYlsieJs2bPq2qOsjTO-bzftVRY', date: '2027/01/07（四）18:30–21:30', cap: 40 },
-  { id: '0114', formId: '1yhn3hQ0koJkcR7WoG1EKj0gM0KgguAor5_1etQJKHmE', date: '2027/01/14（四）18:30–21:30', cap: 40 },
+  { id: '0107', formId: '1JTW_wbgGobDCFV40XYlsieJs2bPq2qOsjTO-bzftVRY', date: '2027/01/07（四）18:30–21:30', cap: 25 },
+  { id: '0114', formId: '1yhn3hQ0koJkcR7WoG1EKj0gM0KgguAor5_1etQJKHmE', date: '2027/01/14（四）18:30–21:30', cap: 25 },
 ];
 const REGISTER_PAGE = 'https://elyantw.com/register.html';
 const TITLE = 'ViviDoo｜AI 動起來・企業 AI 實作工作坊';
