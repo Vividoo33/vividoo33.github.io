@@ -64,7 +64,7 @@ section[id]{scroll-margin-top:16px}
 .notice[hidden]{display:none}
 
 /* 報名 */
-.form-shell{--s:1;--h:3300px;height:calc(var(--h) * var(--s));border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 2px #063e3910,0 4px 14px #063e390a}
+.form-shell{--s:1;--h:4300px;height:calc(var(--h) * var(--s));border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 2px #063e3910,0 4px 14px #063e390a}
 /* Google 表單本身最寬約 640px，依外框寬度等比例放大 */
 .form-shell iframe{display:block;width:calc(100% / var(--s));height:var(--h);border:0;transform:scale(var(--s));transform-origin:0 0}
 .form-alt{margin-top:12px;color:var(--muted);font-size:.92rem}
@@ -73,12 +73,14 @@ section[id]{scroll-margin-top:16px}
 .session .pick{width:100%;margin-top:16px;font:inherit;font-weight:750;cursor:pointer}
 .session .pick:disabled,.btn.disabled{background:#e4e1da;border-color:#d3cec4;color:#8a857a;cursor:not-allowed;pointer-events:none}
 
+/* 手機、平板：不嵌入表單，報名按鈕直接開整頁 Google 表單（條件與下方 DIRECT 相同） */
+@media (max-width:760px),(pointer:coarse){#register{display:none}}
+
 /* 手機底部報名列 */
 .dock{display:none}
 @media (max-width:760px){
   .hero .wrap{grid-template-columns:1fr}
   .hero figure{order:-1}
-  .form-shell{--h:3950px;margin-inline:calc(var(--site-gutter) * -1);border-radius:0}
   .dock{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--site-gutter,18px) calc(10px + env(safe-area-inset-bottom));background:#fffdf8;box-shadow:0 -4px 16px #063e391a}
   .dock strong{display:block;font-size:1.1rem}
   .dock small{color:var(--muted)}
@@ -105,7 +107,7 @@ section[id]{scroll-margin-top:16px}
       <dt>地點</dt><dd>IEAT 會議中心 903 室｜臺北市中山區松江路 350 號</dd>
       <dt>費用</dt><dd><span class="price">NT$1,500</span>／人　<s class="was">原價 NT$3,000</s> <span class="deal">首發開課｜首場半價</span></dd>
     </dl>
-    <div class="actions"><a class="btn" href="#register">立即報名</a><a class="btn ghost" href="#sessions">查看場次</a></div>
+    <div class="actions"><a class="btn js-register" href="#register">立即報名</a><a class="btn ghost" href="#sessions">查看場次</a></div>
   </div>
   <figure style="margin:0"><picture><source type="image/avif" srcset="./img/courses-hero-640.avif 640w, ./img/courses-hero-960.avif 960w, ./img/courses-hero-1280.avif 1280w" sizes="(max-width: 760px) calc(100vw - 36px), 620px"><img src="./img/courses-hero-960.webp" srcset="./img/courses-hero-640.webp 640w, ./img/courses-hero-960.webp 960w, ./img/courses-hero-1280.webp 1280w" sizes="(max-width: 760px) calc(100vw - 36px), 620px" width="1672" height="941" fetchpriority="high" alt="實作桌上的筆電與筆記，AI 協助把資料整理成報表"></picture></figure>
 </div></section>
@@ -123,7 +125,7 @@ section[id]{scroll-margin-top:16px}
 </div></section>
 </main>
 
-<div class="dock" aria-hidden="false"><div><strong>NT$1,500／人 <s class="was">NT$3,000</s></strong><small id="dock-note">每場限 40 位</small></div><a class="btn" href="#register">立即報名</a></div>
+<div class="dock" aria-hidden="false"><div><strong>NT$1,500／人 <s class="was">NT$3,000</s></strong><small id="dock-note">每場限 40 位</small></div><a class="btn js-register" href="#register">立即報名</a></div>
 
 <footer class="site-footer"><div class="wrap site-footer-grid"><a class="site-logo" href="./index.html"><img src="./img/logo-252.webp" width="126" height="40" loading="lazy" decoding="async" alt="ViviDoo 首頁"></a><div><p class="site-company">依利安企業有限公司</p><address>新北市新店區寶興路45巷6弄10號3F（統帥工業區）<br>公司電話 <a href="tel:+886229152303">02-2915-2303</a><br><a href="mailto:allisonliu33@gmail.com">allisonliu33@gmail.com</a><br><a href="https://elyantw.com">elyantw.com</a></address></div></div></footer>
 
@@ -142,13 +144,24 @@ const frame = document.querySelector('#form-frame');
 const shell = document.querySelector('#form-shell');
 new ResizeObserver(([e]) => {
   const w = e.contentRect.width;
-  if (w) shell.style.setProperty('--s', (w < 760 ? 1.2 : Math.min(1.8, Math.max(1, w / 800))).toFixed(3));
+  if (w) shell.style.setProperty('--s', Math.min(1.8, Math.max(1, w / 800)).toFixed(3));
 }).observe(shell);
 const formAlt = document.querySelector('#form-alt');
 const formFor = document.querySelector('#form-for');
+const registerLinks = document.querySelectorAll('.js-register');
 let seats = null;      // { id: { taken, full } }，讀不到時為 null
 let selected = null;
 let loaded = 0;        // 目前這份表單在 iframe 內載入的次數（第 1 次＝表單出現）
+
+// 手機上嵌入的表單比外框長，「提交」會被切掉，所以觸控裝置改開整頁表單。
+const DIRECT = matchMedia('(max-width:760px),(pointer:coarse)');
+// LINE 內建瀏覽器看到 openExternalBrowser=1 會改用 Safari／Chrome 開啟。
+const IN_LINE = /\bLine\//i.test(navigator.userAgent);
+function formLink(s) {
+  const url = new URL(s.form);
+  if (IN_LINE) url.searchParams.set('openExternalBrowser', '1');
+  return url.href;
+}
 
 const isFull = s => !!seats?.[s.id]?.full;
 const firstOpen = () => SESSIONS.find(s => !isFull(s));
@@ -157,8 +170,10 @@ function select(s, scroll) {
   if (!s || isFull(s)) return;
   selected = s;
   formFor.textContent = `${s.date}${s.time}`;
-  const url = s.form + (s.form.includes('?') ? '&' : '?') + 'embedded=true';
-  if (frame.dataset.src !== url) { loaded = 0; frame.src = url; frame.dataset.src = url; }
+  if (!DIRECT.matches) {
+    const url = s.form + (s.form.includes('?') ? '&' : '?') + 'embedded=true';
+    if (frame.dataset.src !== url) { loaded = 0; frame.src = url; frame.dataset.src = url; }
+  }
   formAlt.href = s.form;
   shell.hidden = false;
   render();
@@ -177,10 +192,13 @@ function render() {
     el.innerHTML = `<span class="tag">${full ? '額滿' : (i === 0 ? '首場' : '新場次')}</span>
       <p class="date">${s.date}</p><p class="time">${s.time}</p>
       <div class="status"><span>每場限 ${s.cap} 位</span></div>
-      <button class="btn pick" type="button" ${full ? 'disabled' : ''}>${full ? '已額滿' : (s === selected ? '填寫這場報名表' : '報名這場')}</button>`;
-    el.querySelector('button').addEventListener('click', () => select(s, true));
+      ${DIRECT.matches && !full
+        ? `<a class="btn pick" href="${formLink(s)}">報名這場</a>`
+        : `<button class="btn pick" type="button" ${full ? 'disabled' : ''}>${full ? '已額滿' : (s === selected ? '填寫這場報名表' : '報名這場')}</button>`}`;
+    el.querySelector('button')?.addEventListener('click', () => select(s, true));
     return el;
   }));
+  if (open) registerLinks.forEach(a => { a.href = DIRECT.matches ? formLink(open) : '#register'; });
   const fulls = SESSIONS.filter(isFull);
   notice.hidden = !fulls.length;
   if (fulls.length && open) {
@@ -191,7 +209,7 @@ function render() {
     notice.textContent = '兩場皆已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。';
     shell.hidden = true;
     document.querySelector('#form-head').hidden = true;
-    document.querySelectorAll('a[href="#register"]').forEach(a => { a.textContent = '已額滿'; a.setAttribute('aria-disabled', 'true'); a.classList.add('disabled'); });
+    registerLinks.forEach(a => { a.removeAttribute('href'); a.textContent = '已額滿'; a.setAttribute('aria-disabled', 'true'); a.classList.add('disabled'); });
   }
 }
 
@@ -206,6 +224,7 @@ frame.addEventListener('load', () => {
 });
 
 select(SESSIONS[0]);
+DIRECT.addEventListener('change', () => selected ? select(selected) : render());
 if (SEATS_API) {
   fetch(SEATS_API).then(r => r.json()).then(d => {
     seats = Object.fromEntries(d.sessions.map(x => [x.id, x]));
