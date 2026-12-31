@@ -1,5 +1,5 @@
 /**
- * AI 動起來｜兩場報名表名額控制（獨立 Apps Script 專案）
+ * AI 動起來｜報名表名額控制（獨立 Apps Script 專案）
  *
  * 每一場是一份獨立的 Google 表單。收到報名就重算該場人數，
  * 滿 30 位就關閉那份表單；報名頁透過 doGet 讀人數，把額滿場次的按鈕鎖起來。
@@ -13,7 +13,6 @@
  */
 const SESSIONS = [
   { id: '0107', formId: '1JTW_wbgGobDCFV40XYlsieJs2bPq2qOsjTO-bzftVRY', date: '2027/01/07（四）18:30–21:30', cap: 30 },
-  { id: '0114', formId: '1yhn3hQ0koJkcR7WoG1EKj0gM0KgguAor5_1etQJKHmE', date: '2027/01/14（四）18:30–21:30', cap: 30 },
 ];
 const REGISTER_PAGE = 'https://elyantw.com/register.html';
 const TITLE = 'ViviDoo｜AI 動起來・企業 AI 實作工作坊';
@@ -50,7 +49,7 @@ function refresh_(s) {
     const next = SESSIONS.find(o => o !== s && FormApp.openById(o.formId).getResponses().length < o.cap);
     form.setCustomClosedFormMessage(next
       ? `${s.date.slice(5, 10)} 場已額滿，請改報名 ${next.date.slice(5, 10)} 場：${REGISTER_PAGE}`
-      : `兩場皆已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。`);
+      : `本場已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。`);
   }
   form.setAcceptingResponses(!full);
   return { id: s.id, taken: Math.min(taken, s.cap), cap: s.cap, full };

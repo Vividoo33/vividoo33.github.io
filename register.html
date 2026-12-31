@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 動起來｜企業 AI 實作工作坊報名｜ViviDoo</title>
-<meta name="description" content="3 小時實作，帶走即用 AI 工具箱。以企業案例帶領實作，運用 AI Agent 與 Skills 完成任務。每場限 30 位，首發開課首場半價。">
+<meta name="description" content="3 小時實作，帶走即用 AI 工具箱。以企業案例帶領實作，運用 AI Agent 與 Skills 完成任務。限 30 位，首發開課首場半價。">
 <meta property="og:title" content="AI 動起來｜企業 AI 實作工作坊">
-<meta property="og:description" content="3 小時實作，帶走即用 AI 工具箱。首發開課首場半價 NT$1,500／人（原價 NT$3,000），每場限 30 位。">
+<meta property="og:description" content="3 小時實作，帶走即用 AI 工具箱。首發開課首場半價 NT$1,500／人（原價 NT$3,000），限 30 位。">
 <meta property="og:image" content="https://elyantw.com/img/courses-hero-1280.webp">
 <link rel="preconnect" href="https://docs.google.com">
 <link rel="preconnect" href="https://script.google.com">
@@ -81,7 +81,6 @@ h1,h2,h3,p{margin:0}
 // 名額同時由 apps-script/registration-seats.gs 控制（滿額關閉表單），兩邊的 cap 要一致。
 const SESSIONS = [
   { id: '0107', date: '2027/01/07（四）', time: '18:30–21:30', cap: 30, form: 'https://docs.google.com/forms/d/e/1FAIpQLSdc16HkmIDE6yWOGlTx4Pl6gTRiY533SGmeoNejBrR47BN7Ig/viewform' },
-  { id: '0114', date: '2027/01/14（四）', time: '18:30–21:30', cap: 30, form: 'https://docs.google.com/forms/d/e/1FAIpQLSc_2-Xb52xmq_AzbCxOJNIFIl3q0GkxlftNIbE4ECBlZ8qYIw/viewform' },
 ];
 // Apps Script 網頁應用程式網址（回傳各場人數）；讀不到時維持顯示第一場。
 const SEATS_API = 'https://script.google.com/macros/s/AKfycbxkfofjZ1gx2Ka6Q3wkD2GCCghGRrL_3UYufPPkDBKVE5Qs1xmgal7_x-qw6FECQQrR/exec';
@@ -97,7 +96,7 @@ function render(seats = {}) {
   const fulls = SESSIONS.filter(isFull);
   notice.hidden = !fulls.length;
   if (!open) {
-    notice.textContent = '兩場皆已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。';
+    notice.textContent = '本場已額滿，感謝支持。想參加下一梯次，請來信 allisonliu33@gmail.com。';
     button.textContent = '已額滿';
     button.removeAttribute('href');
     button.setAttribute('aria-disabled', 'true');
